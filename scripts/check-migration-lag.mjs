@@ -326,7 +326,7 @@ function main() {
     encoding: 'utf8',
     shell: true,
     timeout: opts.timeoutMs,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, WRANGLER_LOG: 'log' }, stdio: ['ignore', 'pipe', 'pipe'], // --json needs stdout (piped, not logged).
   });
 
   const stderr = r.stderr ?? '';
@@ -391,6 +391,8 @@ function main() {
         '  baseline file instead — that silences the report while the schema stays behind.\n',
     );
   }
+  if (process.env.MIGRATION_LAG_WARN_ONLY === '1' && d.missing.length && !d.extra.length && !d.staleAccepted.length) {
+    console.error('  ⚠ WARN_ONLY: pending migrations reported, not blocked; guarded step applies them.\n'); process.exit(0); }
   process.exit(d.missing.length || d.extra.length || d.staleAccepted.length ? 1 : 0);
 }
 
